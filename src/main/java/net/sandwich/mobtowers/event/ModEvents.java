@@ -28,8 +28,10 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.sandwich.mobtowers.Config;
@@ -244,18 +246,18 @@ public class ModEvents {
 		);
 	}
 
-	// @SubscribeEvent
-	// public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
-	// 	if (event.getEntity() instanceof ServerPlayer serverPlayer) {
-	// 		// Get seed
-	// 		long worldSeed = serverPlayer.getServer().getWorldData().worldGenOptions().seed();
+	@SubscribeEvent
+	public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
+		if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+			// Get seed
+			long worldSeed = serverPlayer.getServer().getWorldData().worldGenOptions().seed();
 		
-	// 		// Send seed to client
-	// 		PacketDistributor.sendToPlayer(serverPlayer, new WorldSeedPayload(worldSeed));
+			// Send seed to client
+			PacketDistributor.sendToPlayer(serverPlayer, new WorldSeedPayload(worldSeed));
 			
-	// 		syncForPlayer(event.getEntity());
-	// 	}
-	// }
+			syncForPlayer(event.getEntity());
+		}
+	}
 
 	private static void syncForPlayer(Player player) {
 		if (player instanceof ServerPlayer serverPlayer) {
