@@ -1,7 +1,7 @@
 package net.sandwich.mobtowers.block.entity.MonsterFlame;
 
-import org.joml.Vector3f;
-
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -9,9 +9,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.SpawnData;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.vault.VaultBlockEntity.Server;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
@@ -27,7 +25,6 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
-import net.minecraft.world.entity.monster.Evoker;
 import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.entity.player.Player;
 
@@ -56,7 +53,6 @@ public class MonsterFlameEntity extends BlockEntity {
 	public float flameSize = 1;
 	public float flameSizeOld = 1;
 	private int timeChangedStates = 0;
-	private boolean hasLoaded = false;
 
 
 	public int requiredPlayerRange = 50;
@@ -64,6 +60,20 @@ public class MonsterFlameEntity extends BlockEntity {
 
 	public MonsterFlameEntity(BlockPos pos, BlockState blockState) {
 		super(ModBlockEntities.MONSTER_FLAME_BE.get(), pos, blockState);
+	}
+
+	@Override
+	public void onLoad() {
+		super.onLoad();
+		if (this.level != null && this.level.isClientSide) this.onLoadClient();
+	}
+
+	@OnlyIn(Dist.CLIENT)
+	public void onLoadClient() {
+		this.tintColor = MobRegion.getMobRegionColor(this.getBlockPos());
+		if (!this.getBlockState().getValue(MonsterFlame.LIT)) {
+			this.setAnimationState(MonsterFlameAnimationState.STOPPED);
+		}
 	}
 
 	public static void clientTick(Level level, BlockPos pos, BlockState state, MonsterFlameEntity blockEntity) {
@@ -154,14 +164,6 @@ public class MonsterFlameEntity extends BlockEntity {
 
 		if (!(Boolean)state.getValue(MonsterFlame.LIT) && animationState == MonsterFlameAnimationState.PLAYING) {
 			playStopAnimation();
-		}
-
-		if (!hasLoaded) {
-			tintColor = MobRegion.getMobRegionColor(pos);
-			if (!(Boolean)state.getValue(MonsterFlame.LIT)) {
-				setAnimationState(MonsterFlameAnimationState.STOPPED);
-			}
-			hasLoaded = true;
 		}
 		
 		float t;
